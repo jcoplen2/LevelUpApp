@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Level Up Front End</title>
+</head>
+<body>
+    <h1>Level Up</h1>  
+    <form>
+        <input type="text" id="habitTitle" placeholder="Enter Habit" />
+        <button type="button" onclick="createHabit()">Create Habit</button>
+        <button type="button" onclick="getHabits()">Get Habits</button>
+        <div id="habitsList"></div>
+        <script>
+            async function createHabit() {
+                const title = document.getElementById('habitTitle').value;
+                const response = await fetch('http://localhost:5000/api/v1/habits', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, user_id: 1 }) // Assuming user_id is 1 for demo
+                });
+                if (response.ok) {
+                    alert('Habit created successfully!');
+                    getHabits(); // Refresh the list
+                } else {
+                    alert('Failed to create habit.');
+                }
+            }
+
+            async function getHabits() {
+                const res = await fetch('http://localhost:5000/api/v1/habits/user/1');
+                if (!res.ok) { alert('Failed to fetch habits'); return; }
+                const json = await res.json(); // backend returns { habits: [...] }
+                const habitsList = document.getElementById('habitsList');
+                habitsList.innerHTML = '';
+                json.habits.forEach(habit => {
+                const div = document.createElement('div');
+                div.textContent = `${habit.id}: ${habit.title}`;
+                habitsList.appendChild(div);
+                    });
+            }
+        </script>
+    </form>
+</body>
+
+</html>
